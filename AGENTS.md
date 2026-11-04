@@ -37,4 +37,4 @@
 ## Configuration & Release Notes
 - Signing/publishing uses `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, `PRIVATE_KEY_PASSWORD`, and `PUBLISH_TOKEN` env vars.
 - Update `CHANGELOG.md` for user-visible changes; publishing runs `patchChangelog` automatically.
-- Janitor runtime dependencies (e.g., `com.eischet.janitor:janitor-repl`) are resolved from `https://repo.srv.eischet.net/releases`.
+- Janitor runtime dependencies (e.g., `com.eischet.janitor:janitor-repl`) are resolved from the local Maven repository (`mvn install`) or `https://repo.srv.eischet.net/releases`.

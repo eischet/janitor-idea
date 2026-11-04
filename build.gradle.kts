@@ -21,6 +21,12 @@ kotlin {
 
 // Configure project's dependencies
 repositories {
+    // Janitor builds installed with "mvn install": versions not deployed yet, or when the internal repository is out of reach
+    mavenLocal {
+        content {
+            includeGroupAndSubgroups("com.eischet") // Janitor and its parent POMs from com.eischet.root
+        }
+    }
     mavenCentral()
     maven {
         url = uri(

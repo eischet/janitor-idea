@@ -37,6 +37,12 @@
         <lang.documentationProvider
             language="Janitor"
             implementationClass="com.github.eischet.janitoridea.language.doc.JanitorDocumentationProvider"/>
+        <annotator
+            language="Janitor"
+            implementationClass="com.github.eischet.janitoridea.language.JanitorDiagnosticsAnnotator"/>
+        <completion.contributor
+            language="Janitor"
+            implementationClass="com.github.eischet.janitoridea.language.JanitorCompletionContributor"/>
         <multiHostInjector implementation="com.github.eischet.janitoridea.language.injection.JanitorMavenScriptInjector"/>
         <psi.referenceContributor
             language="Janitor"

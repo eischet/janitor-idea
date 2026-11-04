@@ -21,10 +21,13 @@
 -->
 
 <!-- Plugin description -->
-A rudimentary IntelliJ IDEA plugin for the Janitor scripting language ( https://github.com/eischet/janitor ).
+An IntelliJ IDEA plugin for the Janitor scripting language ( https://github.com/eischet/janitor ):
+syntax highlighting, errors from Janitor's own compiler, code completion, documentation of built-in functions and
+members, and a REPL.
 <!-- Plugin description end -->
 
-This plugin provides a simple REPL and syntax highlighting for scripts.
+Errors and completion come from Janitor itself (`RunnableScript.getDiagnostics()` and `JanitorCompletions`), so they follow
+the Janitor version in `gradle.properties`. The REPL and the `ide` global offer the same modules as the standalone REPL.
 
 ## Building with a Janitor prerelease
 
@@ -37,6 +40,9 @@ gradlew.bat build -PjanitorVersion=0.9.62 -PjanitorRepositoryUrl=https://your-in
 
 The repository can use the usual Maven/Gradle credentials configuration. A normal
 `gradlew.bat build` continues to use the configured official version.
+
+Janitor versions installed locally with `mvn install` take precedence, so the build also works where the
+repository is out of reach.
 
 <!--
 ## Installation

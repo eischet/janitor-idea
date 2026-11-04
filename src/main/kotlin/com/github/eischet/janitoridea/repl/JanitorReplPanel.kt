@@ -147,11 +147,7 @@ class JanitorReplPanel(private val project: Project) : JPanel(BorderLayout()), D
         }
         val runtime: JanitorRuntime = object : BaseRuntime(env) {
             override fun print(process: JanitorScriptProcess, args: JCallArgs): JanitorObject {
-                for (janitorObject in args.list) {
-                    io.print(janitorObject.janitorToString())
-                    io.print(" ")
-                }
-                io.println("")
+                io.println(args.list.joinToString(" ") { it.janitorToString() })
                 return JNull.NULL
             }
         }

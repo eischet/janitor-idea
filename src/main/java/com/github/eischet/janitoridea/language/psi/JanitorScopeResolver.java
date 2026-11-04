@@ -126,8 +126,10 @@ public final class JanitorScopeResolver {
 
         private static ScopeIndex build(String source) {
             JanitorLexer lexer = new JanitorLexer(CharStreams.fromString(source));
+            lexer.removeErrorListeners();
             CommonTokenStream tokenStream = new CommonTokenStream(lexer);
             JanitorParser parser = new JanitorParser(tokenStream);
+            parser.removeErrorListeners();
             JanitorParser.ScriptContext script = parser.script();
 
             List<Scope> scopes = new ArrayList<>();

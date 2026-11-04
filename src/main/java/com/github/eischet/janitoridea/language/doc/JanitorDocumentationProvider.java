@@ -4,10 +4,12 @@ import com.eischet.janitor.api.Janitor;
 import com.eischet.janitor.api.types.JanitorObject;
 import com.eischet.janitor.api.types.builtin.JMap;
 import com.eischet.janitor.api.types.builtin.JNull;
-import com.eischet.janitor.api.types.builtin.JString;
 import com.eischet.janitor.idea.JanitorManifestResolver;
+import com.eischet.janitor.tooling.JanitorCompletions;
+import com.github.eischet.janitoridea.janitor.JanitorToolingService;
 import com.github.eischet.janitoridea.language.psi.JanitorNamedElement;
 import com.intellij.lang.documentation.DocumentationProvider;
+import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.openapi.project.Project;
@@ -32,7 +34,11 @@ public class JanitorDocumentationProvider implements DocumentationProvider {
         if (name == null || name.isBlank()) {
             return null;
         }
+        String manifestDoc = manifestDoc(project, virtualFile, name);
+        return manifestDoc != null ? manifestDoc : builtinDoc(project, file, virtualFile, element, name);
+    }
 
+    private static @Nullable String manifestDoc(Project project, @Nullable VirtualFile virtualFile, String name) {
         JMap manifest = JanitorManifestResolver.resolveForFile(project, virtualFile, message -> {
             com.intellij.openapi.diagnostic.Logger.getInstance(JanitorDocumentationProvider.class).info(message);
         });
@@ -48,10 +54,20 @@ public class JanitorDocumentationProvider implements DocumentationProvider {
         if (docObj == null || docObj instanceof JNull) {
             return null;
         }
-        if (docObj instanceof JString) {
-            return docObj.janitorToString();
-        }
         return docObj.janitorToString();
+    }
+
+    // the HELP text of a global function or a member: what completion at the start of the name would suggest under this name
+    private static @Nullable String builtinDoc(Project project, PsiFile file, @Nullable VirtualFile virtualFile, PsiElement element, String name) {
+        JanitorToolingService tooling = project.getService(JanitorToolingService.class);
+        for (JanitorCompletions.Completion completion : tooling.complete(file.getText(), element.getTextOffset(), virtualFile)) {
+            if (name.equals(completion.name()) && !completion.description().isBlank()) {
+                String owners = completion.owners().isBlank() ? "" : "<br><i>" + StringUtil.escapeXmlEntities(completion.owners()) + "</i>";
+                return "<b>" + StringUtil.escapeXmlEntities(completion.signature()) + "</b><br>"
+                    + StringUtil.escapeXmlEntities(completion.description()) + owners;
+            }
+        }
+        return null;
     }
 
     @Override

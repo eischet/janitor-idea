@@ -22,8 +22,12 @@ class JanitorSyntaxHighlighter : SyntaxHighlighterBase() {
             return EMPTY_KEYS
         }
 
+        if (tokenType.antlrTokenType == AS_TOKEN) {
+            return KEYWORD_KEYS
+        }
+
         return when (tokenType.antlrTokenType) {
-            JanitorLexer.COMMENT, JanitorLexer.LINE_COMMENT -> COMMENT_KEYS
+            JanitorLexer.COMMENT, JanitorLexer.LINE_COMMENT, JanitorLexer.SHEBANG -> COMMENT_KEYS
             JanitorLexer.STRING_LITERAL_SINGLE,
             JanitorLexer.STRING_LITERAL_DOUBLE,
             JanitorLexer.STRING_LITERAL_TRIPLE_SINGLE,
@@ -59,6 +63,7 @@ class JanitorSyntaxHighlighter : SyntaxHighlighterBase() {
             JanitorLexer.MOD_ASSIGN,
             JanitorLexer.GT,
             JanitorLexer.LT,
+            JanitorLexer.CI_EQUAL,
             JanitorLexer.MATCH,
             JanitorLexer.MATCH_NOT,
             JanitorLexer.QUESTION,
@@ -110,7 +115,10 @@ class JanitorSyntaxHighlighter : SyntaxHighlighterBase() {
     }
 
     companion object {
-        private val KEYWORD = TextAttributesKey.createTextAttributesKey(
+        // 'as' is only written literally in the grammar, so it has no name in the lexer
+        private val AS_TOKEN = (1..JanitorLexer.VOCABULARY.maxTokenType).first { JanitorLexer.VOCABULARY.getLiteralName(it) == "'as'" }
+
+        private val KEYWORD =TextAttributesKey.createTextAttributesKey(
             "JANITOR_KEYWORD",
             DefaultLanguageHighlighterColors.KEYWORD
         )

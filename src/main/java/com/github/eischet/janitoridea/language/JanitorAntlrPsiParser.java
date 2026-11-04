@@ -8,11 +8,8 @@ import com.intellij.lang.ASTNode;
 import com.intellij.lang.PsiBuilder;
 import com.intellij.lang.PsiParser;
 import com.intellij.psi.tree.IElementType;
-import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.RecognitionException;
-import org.antlr.v4.runtime.Recognizer;
 import org.antlr.v4.runtime.Token;
 
 import java.util.HashMap;
@@ -25,25 +22,19 @@ public class JanitorAntlrPsiParser implements PsiParser {
         PsiBuilder.Marker rootMarker = builder.mark();
         CharSequence text = builder.getOriginalText();
 
+        // only finds the declarations; JanitorDiagnosticsAnnotator marks the errors, with the messages of Janitor's compiler
         JanitorLexer lexer = new JanitorLexer(CharStreams.fromString(text.toString()));
+        lexer.removeErrorListeners();
         CommonTokenStream tokenStream = new CommonTokenStream(lexer);
         JanitorParser parser = new JanitorParser(tokenStream);
-        ParseErrorListener errorListener = new ParseErrorListener(text.toString());
         parser.removeErrorListeners();
-        parser.addErrorListener(errorListener);
         JanitorParser.ScriptContext script = parser.script();
 
         Map<Integer, IElementType> declarations = new HashMap<>();
         new DeclarationCollector(declarations).visit(script);
-        List<ParseError> errors = errorListener.getErrors();
-        int errorIndex = 0;
 
         while (!builder.eof()) {
             int tokenStart = builder.getCurrentOffset();
-            while (errorIndex < errors.size() && errors.get(errorIndex).offset == tokenStart) {
-                builder.error(errors.get(errorIndex).message);
-                errorIndex++;
-            }
             IElementType elementType = declarations.get(tokenStart);
             if (elementType != null) {
                 PsiBuilder.Marker marker = builder.mark();
@@ -53,101 +44,9 @@ public class JanitorAntlrPsiParser implements PsiParser {
                 builder.advanceLexer();
             }
         }
-        while (errorIndex < errors.size()) {
-            builder.error(errors.get(errorIndex).message);
-            errorIndex++;
-        }
 
         rootMarker.done(root);
         return builder.getTreeBuilt();
-    }
-
-    private static final class ParseError {
-        private final int offset;
-        private final String message;
-
-        private ParseError(int offset, String message) {
-            this.offset = offset;
-            this.message = message;
-        }
-    }
-
-    private static final class ParseErrorListener extends BaseErrorListener {
-        private final List<ParseError> errors = new java.util.ArrayList<>();
-        private final String source;
-        private List<String> lines;
-
-        private ParseErrorListener(String source) {
-            this.source = source;
-        }
-
-        private List<String> splitSource() {
-            return java.util.List.of(source.split("\r?\n\r?"));
-        }
-
-        @Override
-        public void syntaxError(Recognizer<?, ?> recognizer, Object offendingSymbol, int line, int charPositionInLine,
-                                String msg, RecognitionException e) {
-            if (lines == null) {
-                lines = splitSource();
-            }
-
-            // Copied from JanitorANTLRErrorListener (janitor-lang) so we can keep runtime/editor diagnostics aligned.
-            if (offendingSymbol instanceof Token token) {
-                int type = token.getType();
-                if (type == JanitorLexer.RBRACE && msg != null) {
-                    if (msg.contains("no viable alternative") || msg.contains("missing ';'") || msg.contains("mismatched input")) {
-                        return;
-                    }
-                }
-            }
-
-            String improvedMessage = improveAntlrMessage(msg);
-            if (improvedMessage == null) {
-                return;
-            }
-
-            String errorLine = getLine(lines, line);
-            String fullMessage = improvedMessage != null ? improvedMessage : msg;
-
-            int offset = 0;
-            if (offendingSymbol instanceof Token token) {
-                offset = Math.max(0, token.getStartIndex());
-            }
-            errors.add(new ParseError(offset, fullMessage));
-        }
-
-        private List<ParseError> getErrors() {
-            errors.sort(java.util.Comparator.comparingInt(error -> error.offset));
-            return errors;
-        }
-
-        private String improveAntlrMessage(final String msg) {
-            if (msg != null && msg.contains("failed predicate") && msg.contains("stmtTerminator")) {
-                return null;
-            }
-            String improved = msg;
-            if (improved != null) {
-                if (improved.startsWith("token recognition error at: '\"") || improved.startsWith("token recognition error at: ''")) {
-                    improved = improved.replaceFirst("token recognition error", "invalid string");
-                }
-                if (improved.contains("STMT_TERM")) {
-                    improved = improved.replace("STMT_TERM", "';'");
-                }
-                if (improved.contains(("'<EOF>'"))) {
-                    improved = improved.replace("'<EOF>'", "end of file");
-                }
-            }
-            return improved;
-        }
-
-        private static String getLine(List<String> lines, int line) {
-            int index = line - 1;
-            if (index < 0 || index >= lines.size()) {
-                return null;
-            }
-            return lines.get(index);
-        }
     }
 
     private static final class DeclarationCollector extends JanitorBaseVisitor<Void> {
@@ -161,6 +60,15 @@ public class JanitorAntlrPsiParser implements PsiParser {
         public Void visitFunctionDeclaration(JanitorParser.FunctionDeclarationContext ctx) {
             mark(ctx.validIdentifier(), JanitorElementTypes.FUNCTION_DECLARATION);
             return super.visitFunctionDeclaration(ctx);
+        }
+
+        @Override
+        public Void visitImportPlain(JanitorParser.ImportPlainContext ctx) {
+            // "import foo;" declares foo, "import foo as bar;" only bar
+            if (ctx.importAlias() == null) {
+                mark(ctx.validIdentifier(), JanitorElementTypes.IMPORT_ALIAS);
+            }
+            return super.visitImportPlain(ctx);
         }
 
         @Override
