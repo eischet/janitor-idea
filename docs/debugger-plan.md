@@ -9,7 +9,7 @@ is needed.
 
 ## Step 1: run configuration (medium)
 
-- "Janitor Script" with script file and working options; created from the file by the context menu and the gutter icon.
+- "Janitor Script" with the script file as its only setting; created from the file by the context menu and the gutter icon.
 - Compiles the saved file with its path as origin, so relative imports work; output goes to a console of the Run window.
 - Stop ends the script: `process.setCancellation(token)`.
 - Useful without the debugger, and Debug needs it, as the platform only debugs run configurations.
