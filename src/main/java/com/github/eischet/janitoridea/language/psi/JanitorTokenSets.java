@@ -14,6 +14,7 @@ public final class JanitorTokenSets {
     );
     public static final TokenSet COMMENTS = TokenSet.create(
         JanitorTokenTypes.INSTANCE.get(JanitorLexer.COMMENT),
+        JanitorTokenTypes.DOC_COMMENT,
         JanitorTokenTypes.INSTANCE.get(JanitorLexer.LINE_COMMENT),
         JanitorTokenTypes.INSTANCE.get(JanitorLexer.SHEBANG)
     );

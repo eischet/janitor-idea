@@ -29,7 +29,7 @@ class JanitorRunLineMarkerProvider : LineMarkerProvider {
             val vFile = psiFile.virtualFile ?: return@GutterIconNavigationHandler
             val document = FileDocumentManager.getInstance().getDocument(vFile)
             val text = document?.text ?: runCatching { VfsUtilCore.loadText(vFile) }.getOrNull() ?: return@GutterIconNavigationHandler
-            psiFile.project.service<JanitorReplService>().runScript(text, vFile.name)
+            psiFile.project.service<JanitorReplService>().runScript(text, vFile.name, vFile.parent?.fileSystem?.getNioPath(vFile.parent))
         }
 
         result.add(

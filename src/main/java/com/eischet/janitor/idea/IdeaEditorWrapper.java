@@ -1,5 +1,7 @@
 package com.eischet.janitor.idea;
 
+import com.eischet.janitor.api.Janitor;
+import com.eischet.janitor.api.metadata.ScriptType;
 import com.eischet.janitor.api.types.wrapped.JanitorWrapper;
 import com.eischet.janitor.api.types.wrapped.WrapperDispatchTable;
 import com.intellij.openapi.application.ReadAction;
@@ -15,9 +17,10 @@ import com.intellij.openapi.vfs.VirtualFile;
  */
 public class IdeaEditorWrapper extends JanitorWrapper<Editor> {
 
-    private static final WrapperDispatchTable<Editor> dispatcher = new WrapperDispatchTable<>();
+    static final WrapperDispatchTable<Editor> dispatcher = new WrapperDispatchTable<>();
 
     static {
+        dispatcher.setMetaData(Janitor.MetaData.CLASS, "IdeaEditor");
         dispatcher.addStringProperty("text",
                 self -> ReadAction.compute(() -> self.janitorGetHostValue().getDocument().getText()),
                 (self, value) -> {
@@ -26,21 +29,27 @@ public class IdeaEditorWrapper extends JanitorWrapper<Editor> {
                     final String newText = value == null ? "" : value;
                     IdeaSync.runOnEdt(() -> WriteCommandAction.runWriteCommandAction(
                             editor.getProject(), "Janitor: Edit Document", null, () -> document.setText(newText)));
-                });
+                })
+                .setMetaData(Janitor.MetaData.HELP, "text: The text of the document; can be assigned.");
 
-        dispatcher.addStringProperty("selectedText", self -> self.janitorGetHostValue().getSelectionModel().getSelectedText());
+        dispatcher.addStringProperty("selectedText", self -> self.janitorGetHostValue().getSelectionModel().getSelectedText())
+                .setMetaData(Janitor.MetaData.HELP, "selectedText: The selected text, or null.");
 
         dispatcher.addIntegerProperty("caretOffset",
                 self -> self.janitorGetHostValue().getCaretModel().getOffset(),
-                (self, value) -> self.janitorGetHostValue().getCaretModel().moveToOffset(value));
+                (self, value) -> self.janitorGetHostValue().getCaretModel().moveToOffset(value))
+                .setMetaData(Janitor.MetaData.HELP, "caretOffset: The position of the caret in the text, beginning with 0; can be assigned.");
 
-        dispatcher.addIntegerProperty("caretLine", self -> self.janitorGetHostValue().getCaretModel().getLogicalPosition().line);
-        dispatcher.addIntegerProperty("caretColumn", self -> self.janitorGetHostValue().getCaretModel().getLogicalPosition().column);
+        dispatcher.addIntegerProperty("caretLine", self -> self.janitorGetHostValue().getCaretModel().getLogicalPosition().line)
+                .setMetaData(Janitor.MetaData.HELP, "caretLine: The line of the caret, beginning with 0.");
+        dispatcher.addIntegerProperty("caretColumn", self -> self.janitorGetHostValue().getCaretModel().getLogicalPosition().column)
+                .setMetaData(Janitor.MetaData.HELP, "caretColumn: The column of the caret, beginning with 0.");
 
         dispatcher.addObjectProperty("file", self -> {
             final VirtualFile file = FileDocumentManager.getInstance().getFile(self.janitorGetHostValue().getDocument());
             return file == null ? null : IdeaFileWrapper.of(file);
-        });
+        }).setMetaData(Janitor.MetaData.HELP, "file: The file in the editor, or null.")
+                .setMetaData(Janitor.MetaData.RETURNS, ScriptType.of(IdeaFileWrapper.dispatcher));
 
         dispatcher.addVoidMethod("insertText", (self, process, args) -> {
             args.require(1);
@@ -50,7 +59,7 @@ public class IdeaEditorWrapper extends JanitorWrapper<Editor> {
             final int offset = editor.getCaretModel().getOffset();
             IdeaSync.runOnEdt(() -> WriteCommandAction.runWriteCommandAction(
                     editor.getProject(), "Janitor: Insert Text", null, () -> document.insertString(offset, text)));
-        });
+        }).setMetaData(Janitor.MetaData.HELP, "insertText(text): Inserts a text at the caret.");
     }
 
     public IdeaEditorWrapper(final Editor editor) {

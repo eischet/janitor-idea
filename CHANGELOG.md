@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [0.0.8]
+### Added
+- `for` loops with `else`
+- The modules `excel`, `word`, `hue` and `enet`
+- `import "./foo" as foo;` loads `foo.janitor` next to the script, or from the project directory in the REPL; other names are searched in `JANITOR_PATH` and `~/.janitor/modules`
+- Completion after `import`, for the members of imported modules, and for the files and editors of the `ide` global
+- Doc comments (`/** ... */`) have a color of their own and are shown in completion and quick documentation
+- HELP texts for files and editors of the `ide` global
+
+### Changed
+- Janitor 0.9.83
+
 ## [0.0.7]
 ### Added
 - Code completion from Janitor's `JanitorCompletions`: keywords, globals (also from `*.d.jan` manifests), the script's own names and members

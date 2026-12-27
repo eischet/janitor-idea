@@ -27,6 +27,7 @@ import com.intellij.util.ui.JBUI
 import java.awt.BorderLayout
 import java.awt.event.KeyEvent
 import java.awt.Dimension
+import java.nio.file.Path
 import java.util.concurrent.ExecutorService
 import javax.swing.JButton
 import javax.swing.JPanel
@@ -44,6 +45,7 @@ class JanitorReplPanel(private val project: Project) : JPanel(BorderLayout()), D
     }
 
     private val io = IdeReplIO(outputArea)
+    private lateinit var environment: IdeScriptingEnvironment
     private var repl: JanitorRepl = createRepl()
 
     init {
@@ -114,14 +116,15 @@ class JanitorReplPanel(private val project: Project) : JPanel(BorderLayout()), D
         outputArea.append(prompt + text + "\n")
     }
 
-    private fun submit(text: String) {
+    private fun submit(text: String, directory: Path? = null) {
         executor.submit {
+            environment.importDirectory = directory
             repl.acceptText(text)
             updatePrompt()
         }
     }
 
-    fun runScript(text: String, sourceName: String?) {
+    fun runScript(text: String, sourceName: String?, directory: Path?) {
         val header = sourceName?.let { "-- running $it --" }
         if (header != null) {
             if (ApplicationManager.getApplication().isDispatchThread) {
@@ -130,7 +133,7 @@ class JanitorReplPanel(private val project: Project) : JPanel(BorderLayout()), D
                 ApplicationManager.getApplication().invokeLater { outputArea.append(header + "\n") }
             }
         }
-        submit(text)
+        submit(text, directory)
     }
 
     private fun updatePrompt() {
@@ -145,6 +148,7 @@ class JanitorReplPanel(private val project: Project) : JPanel(BorderLayout()), D
         val env = IdeScriptingEnvironment(project) { message ->
             io.error(message)
         }
+        environment = env
         val runtime: JanitorRuntime = object : BaseRuntime(env) {
             override fun print(process: JanitorScriptProcess, args: JCallArgs): JanitorObject {
                 io.println(args.list.joinToString(" ") { it.janitorToString() })

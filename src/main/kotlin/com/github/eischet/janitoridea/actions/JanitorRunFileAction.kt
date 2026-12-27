@@ -32,6 +32,6 @@ class JanitorRunFileAction : AnAction() {
         val vFile = psiFile.virtualFile ?: return
         val document = FileDocumentManager.getInstance().getDocument(vFile)
         val text = document?.text ?: runCatching { VfsUtilCore.loadText(vFile) }.getOrNull() ?: return
-        project.service<JanitorReplService>().runScript(text, vFile.name)
+        project.service<JanitorReplService>().runScript(text, vFile.name, vFile.parent?.fileSystem?.getNioPath(vFile.parent))
     }
 }

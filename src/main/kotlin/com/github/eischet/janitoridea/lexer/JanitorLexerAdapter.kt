@@ -42,7 +42,7 @@ class JanitorLexerAdapter : LexerBase() {
                 collected.add(HighlightToken(cursor, start, TokenType.BAD_CHARACTER))
             }
             if (start >= 0 && end > start) {
-                collected.add(HighlightToken(start, end, JanitorTokenTypes.get(token.type)))
+                collected.add(HighlightToken(start, end, JanitorTokenTypes.get(token)))
                 cursor = end
             }
         }

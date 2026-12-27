@@ -259,13 +259,13 @@ public final class JanitorScopeResolver {
 
         @Override
         public Void visitForStatement(JanitorParser.ForStatementContext ctx) {
-            addScope(ScopeKind.LOOP, ctx.start, ctx.block().stop);
+            addScope(ScopeKind.LOOP, ctx.start, ctx.block(0).stop); // the loop variable is unknown in the else block
             return super.visitForStatement(ctx);
         }
 
         @Override
         public Void visitForRangeStatement(JanitorParser.ForRangeStatementContext ctx) {
-            addScope(ScopeKind.LOOP, ctx.start, ctx.block().stop);
+            addScope(ScopeKind.LOOP, ctx.start, ctx.block(0).stop); // the loop variable is unknown in the else block
             return super.visitForRangeStatement(ctx);
         }
 

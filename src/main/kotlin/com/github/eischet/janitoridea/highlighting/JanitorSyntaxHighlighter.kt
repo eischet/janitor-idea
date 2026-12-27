@@ -3,6 +3,7 @@ package com.github.eischet.janitoridea.highlighting
 import com.eischet.janitor.lang.JanitorLexer
 import com.github.eischet.janitoridea.lexer.JanitorLexerAdapter
 import com.github.eischet.janitoridea.lexer.JanitorTokenType
+import com.github.eischet.janitoridea.lexer.JanitorTokenTypes
 import com.intellij.lexer.Lexer
 import com.intellij.openapi.editor.DefaultLanguageHighlighterColors
 import com.intellij.openapi.editor.HighlighterColors
@@ -22,6 +23,9 @@ class JanitorSyntaxHighlighter : SyntaxHighlighterBase() {
             return EMPTY_KEYS
         }
 
+        if (tokenType == JanitorTokenTypes.DOC_COMMENT) {
+            return DOC_COMMENT_KEYS
+        }
         if (tokenType.antlrTokenType == AS_TOKEN) {
             return KEYWORD_KEYS
         }
@@ -134,6 +138,10 @@ class JanitorSyntaxHighlighter : SyntaxHighlighterBase() {
             "JANITOR_COMMENT",
             DefaultLanguageHighlighterColors.LINE_COMMENT
         )
+        private val DOC_COMMENT = TextAttributesKey.createTextAttributesKey(
+            "JANITOR_DOC_COMMENT",
+            DefaultLanguageHighlighterColors.DOC_COMMENT
+        )
         private val REGEXP = TextAttributesKey.createTextAttributesKey(
             "JANITOR_REGEXP",
             DefaultLanguageHighlighterColors.STRING
@@ -179,6 +187,7 @@ class JanitorSyntaxHighlighter : SyntaxHighlighterBase() {
         private val STRING_KEYS = arrayOf(STRING)
         private val NUMBER_KEYS = arrayOf(NUMBER)
         private val COMMENT_KEYS = arrayOf(COMMENT)
+        private val DOC_COMMENT_KEYS = arrayOf(DOC_COMMENT)
         private val REGEXP_KEYS = arrayOf(REGEXP)
         private val OPERATION_KEYS = arrayOf(OPERATION)
         private val BRACES_KEYS = arrayOf(BRACES)

@@ -69,7 +69,6 @@ public final class JanitorManifestResolver {
                 JMap map = JanitorManifestEvaluator.evaluateManifest(
                     project,
                     source,
-                    scope -> {},
                     warnSink
                 );
                 mergeMaps(merged, map);

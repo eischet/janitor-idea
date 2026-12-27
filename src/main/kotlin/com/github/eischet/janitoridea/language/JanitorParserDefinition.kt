@@ -37,6 +37,7 @@ class JanitorParserDefinition : ParserDefinition {
         private val WHITE_SPACES = TokenSet.create(TokenType.WHITE_SPACE)
         private val COMMENTS = TokenSet.create(
             JanitorTokenTypes.get(JanitorLexer.COMMENT),
+            JanitorTokenTypes.DOC_COMMENT,
             JanitorTokenTypes.get(JanitorLexer.LINE_COMMENT),
             JanitorTokenTypes.get(JanitorLexer.SHEBANG)
         )

@@ -64,7 +64,7 @@ public class JanitorDocumentationProvider implements DocumentationProvider {
             if (name.equals(completion.name()) && !completion.description().isBlank()) {
                 String owners = completion.owners().isBlank() ? "" : "<br><i>" + StringUtil.escapeXmlEntities(completion.owners()) + "</i>";
                 return "<b>" + StringUtil.escapeXmlEntities(completion.signature()) + "</b><br>"
-                    + StringUtil.escapeXmlEntities(completion.description()) + owners;
+                    + StringUtil.escapeXmlEntities(completion.description()).replace("\n", "<br>") + owners;
             }
         }
         return null;
