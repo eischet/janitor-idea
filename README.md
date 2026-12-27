@@ -23,11 +23,19 @@
 <!-- Plugin description -->
 An IntelliJ IDEA plugin for the Janitor scripting language ( https://github.com/eischet/janitor ):
 syntax highlighting, errors from Janitor's own compiler, code completion, documentation of built-in functions and
-members, and a REPL.
+members, a run configuration with a debugger, and a REPL.
 <!-- Plugin description end -->
 
 Errors and completion come from Janitor itself (`RunnableScript.getDiagnostics()` and `JanitorCompletions`), so they follow
 the Janitor version in `gradle.properties`. The REPL and the `ide` global offer the same modules as the standalone REPL.
+
+## Running and debugging
+
+The icon next to the first line and the context menu run or debug a script. It runs inside the IDE, on a thread of its own, so
+the `ide` global works there, too. Changes are saved first, as the script and its imports are read from disk.
+
+- Expressions are evaluated where the script is paused; in the functions that called it, only the variables are shown.
+- If several scripts pause at once (e.g. callbacks on other threads), the debugger shows one after the other.
 
 ## Building with a Janitor prerelease
 

@@ -13,13 +13,13 @@ import com.intellij.openapi.vfs.VfsUtilCore
 class JanitorRunFileAction : AnAction() {
     init {
         templatePresentation.icon = AllIcons.Actions.Execute
-        templatePresentation.text = "Run Janitor Script"
-        templatePresentation.description = "Run current Janitor file in the REPL"
+        templatePresentation.text = "Run in Janitor REPL"
+        templatePresentation.description = "Run the current Janitor file in the REPL, which keeps its variables"
     }
 
     override fun update(e: AnActionEvent) {
         val vFile = e.getData(CommonDataKeys.VIRTUAL_FILE)
-        val enabled = vFile != null && vFile.fileType == JanitorFileType.INSTANCE
+        val enabled = vFile?.fileType is JanitorFileType
         e.presentation.isEnabledAndVisible = enabled
     }
 

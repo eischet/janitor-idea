@@ -6,6 +6,8 @@
 
 ## [0.0.8]
 ### Added
+- Run configuration "Janitor Script", also from the context menu of a script
+- Debugger: breakpoints with conditions and log expressions, stepping, run to cursor, pause, call stack, variables, evaluate and watches, and optionally a pause on errors
 - `for` loops with `else`
 - The modules `excel`, `word`, `hue` and `enet`
 - `import "./foo" as foo;` loads `foo.janitor` next to the script, or from the project directory in the REPL; other names are searched in `JANITOR_PATH` and `~/.janitor/modules`
@@ -15,6 +17,7 @@
 
 ### Changed
 - Janitor 0.9.83
+- The icon next to the first line runs or debugs the script with the run configuration; "Run in Janitor REPL" is in the context menu
 
 ## [0.0.7]
 ### Added

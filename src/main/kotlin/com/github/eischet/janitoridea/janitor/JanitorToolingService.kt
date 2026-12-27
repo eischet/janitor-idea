@@ -14,7 +14,9 @@ import com.eischet.janitor.runtime.BaseRuntime
 import com.eischet.janitor.tooling.JanitorCompletions
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.diagnostic.logger
+import com.intellij.openapi.editor.Document
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.Key
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.openapi.vfs.VirtualFile
 
@@ -41,6 +43,19 @@ class JanitorToolingService(private val project: Project) {
             listOf(ScriptDiagnostic.error(e.message ?: "cannot compile this script"))
         }
 
+    /** The lines on which breakpoints are possible, starting at 1; empty if the script does not compile. */
+    fun statementLines(document: Document): Set<Int> {
+        val stamp = document.modificationStamp
+        document.getUserData(LINES)?.takeIf { it.first == stamp }?.let { return it.second }
+        val lines = try {
+            runtime.checkCompile("editor", document.text).statementLines.toSet()
+        } catch (_: JanitorCompilerException) {
+            emptySet()
+        }
+        document.putUserData(LINES, stamp to lines)
+        return lines
+    }
+
     /** What may be written at an offset of a script, including the globals that the manifests next to the file declare. */
     fun complete(source: String, offset: Int, file: VirtualFile?): List<JanitorCompletions.Completion> {
         val position = StringUtil.offsetToLineColumn(source, offset) ?: return emptyList()
@@ -58,6 +73,7 @@ class JanitorToolingService(private val project: Project) {
     }
 
     private companion object {
+        private val LINES = Key.create<Pair<Long, Set<Int>>>("janitor.statementLines")
         private val LOG = logger<JanitorToolingService>()
     }
 }

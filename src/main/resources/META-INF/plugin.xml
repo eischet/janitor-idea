@@ -17,9 +17,13 @@
             id="Janitor"
             displayType="BALLOON"
             isLogByDefault="true"/>
-        <codeInsight.lineMarkerProvider
+        <configurationType implementation="com.github.eischet.janitoridea.run.JanitorConfigurationType"/>
+        <programRunner implementation="com.github.eischet.janitoridea.run.JanitorProgramRunner"/>
+        <runConfigurationProducer implementation="com.github.eischet.janitoridea.run.JanitorRunConfigurationProducer"/>
+        <runLineMarkerContributor
             language="Janitor"
-            implementationClass="com.github.eischet.janitoridea.repl.JanitorRunLineMarkerProvider"/>
+            implementationClass="com.github.eischet.janitoridea.run.JanitorRunLineMarkerContributor"/>
+        <xdebugger.breakpointType implementation="com.github.eischet.janitoridea.debug.JanitorLineBreakpointType"/>
         <fileType
             name="Janitor"
             language="Janitor"
@@ -59,8 +63,8 @@
     <actions>
         <action id="Janitor.RunFile"
                 class="com.github.eischet.janitoridea.actions.JanitorRunFileAction"
-                text="Run Janitor Script"
-                description="Run current Janitor file in the REPL">
+                text="Run in Janitor REPL"
+                description="Run the current Janitor file in the REPL, which keeps its variables">
             <add-to-group group-id="RunMenu" anchor="last"/>
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
         </action>
