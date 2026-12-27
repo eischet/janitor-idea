@@ -1,6 +1,12 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.w3c.dom.Element
+import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.transform.OutputKeys
+import javax.xml.transform.TransformerFactory
+import javax.xml.transform.dom.DOMSource
+import javax.xml.transform.stream.StreamResult
 
 plugins {
     id("java") // Java support
@@ -159,7 +165,65 @@ kover {
     }
 }
 
+/** Writes the index of a custom plugin repository, from which IDEs install the plugin and its updates. */
+abstract class UpdatePluginsXml : DefaultTask() {
+    /** The plugin.xml as it is in the ZIP: the IDE expects the same id, version and builds in both files. */
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val pluginXml: RegularFileProperty
+
+    @get:Input
+    abstract val archiveName: Property<String>
+
+    /** The address of the directory on the web server that holds the ZIP. */
+    @get:Input
+    @get:Optional
+    abstract val downloadUrl: Property<String>
+
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    @TaskAction
+    fun write() {
+        val baseUrl = downloadUrl.orNull?.trim()?.trimEnd('/')
+        if (baseUrl.isNullOrEmpty()) {
+            throw GradleException("Set pluginDownloadUrl to the address of the directory with the ZIP, e.g. -PpluginDownloadUrl=https://your-server/idea-plugins")
+        }
+        val builder = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+        val source = builder.parse(pluginXml.get().asFile).documentElement
+        fun child(name: String): Element = source.childNodes.let { nodes -> (0 until nodes.length).map(nodes::item) }
+            .filterIsInstance<Element>().firstOrNull { it.tagName == name } ?: throw GradleException("plugin.xml has no <$name>")
+
+        val document = builder.newDocument()
+        val plugin = document.createElement("plugin")
+        plugin.setAttribute("id", child("id").textContent.trim())
+        plugin.setAttribute("url", "$baseUrl/${archiveName.get()}")
+        plugin.setAttribute("version", child("version").textContent.trim())
+        plugin.appendChild(document.importNode(child("idea-version"), true))
+        listOf("name", "description", "change-notes").forEach { name ->
+            plugin.appendChild(document.createElement(name)).textContent = child(name).textContent.trim()
+        }
+        document.appendChild(document.createElement("plugins")).appendChild(plugin)
+
+        TransformerFactory.newInstance().newTransformer().apply {
+            setOutputProperty(OutputKeys.INDENT, "yes")
+            setOutputProperty(OutputKeys.CDATA_SECTION_ELEMENTS, "description change-notes")
+            transform(DOMSource(document), StreamResult(outputFile.get().asFile))
+        }
+    }
+}
+
 tasks {
+    register<UpdatePluginsXml>("updatePluginsXml") {
+        group = "intellij platform"
+        description = "Builds the plugin and writes updatePlugins.xml next to the ZIP, for a custom plugin repository."
+        dependsOn(buildPlugin)
+        pluginXml = patchPluginXml.flatMap { it.outputFile }
+        archiveName = buildPlugin.flatMap { it.archiveFileName }
+        downloadUrl = providers.gradleProperty("pluginDownloadUrl")
+        outputFile = layout.buildDirectory.file("distributions/updatePlugins.xml")
+    }
+
     wrapper {
         gradleVersion = providers.gradleProperty("gradleVersion").get()
     }

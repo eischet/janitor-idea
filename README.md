@@ -52,6 +52,20 @@ The repository can use the usual Maven/Gradle credentials configuration. A norma
 Janitor versions installed locally with `mvn install` take precedence, so the build also works where the
 repository is out of reach.
 
+## Updates from your own server
+
+IDEs can install the plugin and its updates from any web server. This builds the ZIP and an `updatePlugins.xml` for it, both in
+`build/distributions`:
+
+```text
+gradlew.bat updatePluginsXml -PpluginDownloadUrl=https://your-server/idea-plugins
+```
+
+`pluginDownloadUrl` is the address of the directory with the ZIP; it can also be set in `~/.gradle/gradle.properties`. Copy the
+ZIP to the server first, then `updatePlugins.xml`, and add the address of the latter in the IDE under <kbd>Settings</kbd> >
+<kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Manage Plugin Repositories</kbd>. IDEs only offer an update if `pluginVersion` is higher
+than the installed version.
+
 <!--
 ## Installation
 
