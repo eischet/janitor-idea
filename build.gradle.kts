@@ -2,6 +2,8 @@ import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.w3c.dom.Element
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.transform.OutputKeys
 import javax.xml.transform.TransformerFactory
@@ -165,23 +167,34 @@ kover {
     }
 }
 
-/** Writes the index of a custom plugin repository, from which IDEs install the plugin and its updates. */
+/** Writes the index of a custom plugin repository, from which IDEs install the plugin and its updates, and copies both to the server. */
 abstract class UpdatePluginsXml : DefaultTask() {
     /** The plugin.xml as it is in the ZIP: the IDE expects the same id, version and builds in both files. */
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val pluginXml: RegularFileProperty
 
-    @get:Input
-    abstract val archiveName: Property<String>
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val archiveFile: RegularFileProperty
 
     /** The address of the directory on the web server that holds the ZIP. */
     @get:Input
     @get:Optional
     abstract val downloadUrl: Property<String>
 
+    /** The same directory as a local or network path. Nothing is copied without it. */
+    @get:Input
+    @get:Optional
+    abstract val uploadDirectory: Property<String>
+
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
+
+    init {
+        // Gradle does not know what is on the server, so always copy
+        outputs.upToDateWhen { !(it as UpdatePluginsXml).uploadDirectory.isPresent }
+    }
 
     @TaskAction
     fun write() {
@@ -197,7 +210,7 @@ abstract class UpdatePluginsXml : DefaultTask() {
         val document = builder.newDocument()
         val plugin = document.createElement("plugin")
         plugin.setAttribute("id", child("id").textContent.trim())
-        plugin.setAttribute("url", "$baseUrl/${archiveName.get()}")
+        plugin.setAttribute("url", "$baseUrl/${archiveFile.get().asFile.name}")
         plugin.setAttribute("version", child("version").textContent.trim())
         plugin.appendChild(document.importNode(child("idea-version"), true))
         listOf("name", "description", "change-notes").forEach { name ->
@@ -210,17 +223,33 @@ abstract class UpdatePluginsXml : DefaultTask() {
             setOutputProperty(OutputKeys.CDATA_SECTION_ELEMENTS, "description change-notes")
             transform(DOMSource(document), StreamResult(outputFile.get().asFile))
         }
+        upload()
+    }
+
+    private fun upload() {
+        val path = uploadDirectory.orNull?.trim()
+        if (path.isNullOrEmpty()) return
+        val directory = File(path)
+        if (!directory.isDirectory) {
+            throw GradleException("pluginUploadDirectory is not an existing directory: $path (in gradle.properties, write network paths with slashes: //server/share/directory)")
+        }
+        // The ZIP first: the index must never point to a file that is not there yet
+        listOf(archiveFile, outputFile).map { it.get().asFile.toPath() }.forEach { file ->
+            Files.copy(file, directory.toPath().resolve(file.fileName), StandardCopyOption.REPLACE_EXISTING)
+            logger.lifecycle("Copied ${file.fileName} to $directory")
+        }
     }
 }
 
 tasks {
     register<UpdatePluginsXml>("updatePluginsXml") {
         group = "intellij platform"
-        description = "Builds the plugin and writes updatePlugins.xml next to the ZIP, for a custom plugin repository."
+        description = "Builds the plugin and writes updatePlugins.xml for a custom plugin repository, and copies both to pluginUploadDirectory if set."
         dependsOn(buildPlugin)
         pluginXml = patchPluginXml.flatMap { it.outputFile }
-        archiveName = buildPlugin.flatMap { it.archiveFileName }
+        archiveFile = buildPlugin.flatMap { it.archiveFile }
         downloadUrl = providers.gradleProperty("pluginDownloadUrl")
+        uploadDirectory = providers.gradleProperty("pluginUploadDirectory")
         outputFile = layout.buildDirectory.file("distributions/updatePlugins.xml")
     }
 

@@ -54,17 +54,24 @@ repository is out of reach.
 
 ## Updates from your own server
 
-IDEs can install the plugin and its updates from any web server. This builds the ZIP and an `updatePlugins.xml` for it, both in
-`build/distributions`:
+IDEs can install the plugin and its updates from any web server. Set the directory for it in `~/.gradle/gradle.properties`,
+as a web address and as a local or network path (with slashes, because a backslash is an escape character there):
 
-```text
-gradlew.bat updatePluginsXml -PpluginDownloadUrl=https://your-server/idea-plugins
+```properties
+pluginDownloadUrl=https://your-server/idea-plugins
+pluginUploadDirectory=//your-server/web/idea-plugins
 ```
 
-`pluginDownloadUrl` is the address of the directory with the ZIP; it can also be set in `~/.gradle/gradle.properties`. Copy the
-ZIP to the server first, then `updatePlugins.xml`, and add the address of the latter in the IDE under <kbd>Settings</kbd> >
-<kbd>Plugins</kbd> > <kbd>⚙️</kbd> > <kbd>Manage Plugin Repositories</kbd>. IDEs only offer an update if `pluginVersion` is higher
-than the installed version.
+This builds the ZIP and an `updatePlugins.xml` for it in `build/distributions` and copies both to the server:
+
+```text
+gradlew.bat updatePluginsXml
+```
+
+The directory must exist. Without `pluginUploadDirectory` nothing is copied; then copy the ZIP first and `updatePlugins.xml` last.
+
+Add the address of `updatePlugins.xml` in the IDE under <kbd>Settings</kbd> > <kbd>Plugins</kbd> > <kbd>⚙️</kbd> >
+<kbd>Manage Plugin Repositories</kbd>. IDEs only offer an update if `pluginVersion` is higher than the installed version.
 
 <!--
 ## Installation
