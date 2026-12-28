@@ -3,6 +3,8 @@
 # janitor-idea Changelog
 
 ## [Unreleased]
+### Fixed
+- The heart in the icon of the REPL is visible while the REPL is active
 
 ## [0.0.9]
 ### Fixed

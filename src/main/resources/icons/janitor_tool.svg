@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="13" height="13" viewBox="0 0 512 512">
-    <circle cx="256" cy="256" r="256" fill="#ffffff"/>
-    <circle cx="256" cy="256" r="204" fill="#ffffff"/>
-    <!-- Plain coordinates: IntelliJ 2026.3 misplaces a <use> with both x/y and transform -->
-    <path d="M401.22 291.89 L259.8 433.31 L118.38 291.89 A100 100 0 0 1 259.8 150.47 A100 100 0 0 1 401.22 291.89 z" fill="#000000"/>
+    <!-- One color with the heart cut out: the IDE paints the icon of the active tool window all white -->
+    <path fill="#6C707E" fill-rule="evenodd" d="M0 256 A256 256 0 0 1 512 256 A256 256 0 0 1 0 256 z
+        M401.22 291.89 L259.8 433.31 L118.38 291.89 A100 100 0 0 1 259.8 150.47 A100 100 0 0 1 401.22 291.89 z"/>
 </svg>
