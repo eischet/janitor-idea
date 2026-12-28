@@ -3,6 +3,8 @@
 # janitor-idea Changelog
 
 ## [Unreleased]
+
+## [0.0.10]
 ### Changed
 - `janitor.host` is `idea` instead of `unknown` for scripts that run in the IDE
 
