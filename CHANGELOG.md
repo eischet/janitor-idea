@@ -3,6 +3,8 @@
 # janitor-idea Changelog
 
 ## [Unreleased]
+
+## [0.0.9]
 ### Fixed
 - The heart in the icons is no longer cut off at the lower right in IntelliJ 2026.3
 
