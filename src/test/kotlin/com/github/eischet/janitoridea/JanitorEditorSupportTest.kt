@@ -66,6 +66,13 @@ class JanitorEditorSupportTest : BasePlatformTestCase() {
         }
     }
 
+    fun testScriptsCanTellThatTheyRunInTheIde() {
+        val runtime = object : BaseRuntime(IdeScriptingEnvironment(project) { }) {
+            override fun print(process: JanitorScriptProcess, args: JCallArgs): JanitorObject = JNull.NULL
+        }
+        assertEquals("idea", runtime.compile("test", "import janitor; return janitor.host;").run(runtime).janitorToString())
+    }
+
     fun testShebangIsAComment() {
         val lexer = JanitorLexerAdapter()
         lexer.start("#!/usr/bin/env janitor\nx = 1;\n")

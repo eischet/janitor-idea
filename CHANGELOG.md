@@ -3,6 +3,9 @@
 # janitor-idea Changelog
 
 ## [Unreleased]
+### Changed
+- `janitor.host` is `idea` instead of `unknown` for scripts that run in the IDE
+
 ### Fixed
 - The heart in the icon of the REPL is visible while the REPL is active
 

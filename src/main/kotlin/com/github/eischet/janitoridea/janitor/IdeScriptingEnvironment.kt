@@ -8,6 +8,7 @@ import com.eischet.janitor.modules.commonmark.CommonMarkModule
 import com.eischet.janitor.modules.enet.EnetModule
 import com.eischet.janitor.modules.excel.ExcelModule
 import com.eischet.janitor.modules.hue.HueModule
+import com.eischet.janitor.modules.janitor.JanitorInternalsModule
 import com.eischet.janitor.modules.mcp.McpModule
 import com.eischet.janitor.modules.msgraph.MsGraphModule
 import com.eischet.janitor.modules.mustang.MustangModule
@@ -28,6 +29,7 @@ class IdeScriptingEnvironment(
     var importDirectory: Path? by fileModules::directory
 
     init {
+        JanitorInternalsModule.host = "idea" // what scripts see as janitor.host
         builtinScope.bind("ide", IdeaWrapper.of(project))
         // the same modules as the standalone REPL; scripts here are the user's own, so files and os are included
         JanitorModulesCommon.registerCommonModules(this, true)
