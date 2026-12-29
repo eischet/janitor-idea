@@ -37,11 +37,11 @@ class JanitorCompletionContributor : CompletionContributor() {
         }
 
         private fun lookupElement(completion: JanitorCompletions.Completion): LookupElementBuilder {
-            val name = completion.name()
-            val signature = completion.signature()
+            val name = completion.name
+            val signature = completion.signature
             val element = LookupElementBuilder.create(name)
                 .withIcon(
-                    when (completion.kind()) {
+                    when (completion.kind) {
                         JanitorCompletions.Kind.KEYWORD -> null
                         JanitorCompletions.Kind.FUNCTION -> AllIcons.Nodes.Function
                         JanitorCompletions.Kind.VARIABLE -> AllIcons.Nodes.Variable
@@ -49,9 +49,9 @@ class JanitorCompletionContributor : CompletionContributor() {
                         JanitorCompletions.Kind.PROPERTY -> AllIcons.Nodes.Property
                     }
                 )
-                .withBoldness(completion.kind() == JanitorCompletions.Kind.KEYWORD)
+                .withBoldness(completion.kind == JanitorCompletions.Kind.KEYWORD)
                 .withTailText(signature.removePrefix(name), true)
-                .withTypeText(completion.owners(), true)
+                .withTypeText(completion.owners, true)
             return when {
                 !signature.endsWith(")") -> element
                 signature.endsWith("()") -> element.withInsertHandler(ParenthesesInsertHandler.NO_PARAMETERS)

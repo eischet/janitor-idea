@@ -61,10 +61,10 @@ public class JanitorDocumentationProvider implements DocumentationProvider {
     private static @Nullable String builtinDoc(Project project, PsiFile file, @Nullable VirtualFile virtualFile, PsiElement element, String name) {
         JanitorToolingService tooling = project.getService(JanitorToolingService.class);
         for (JanitorCompletions.Completion completion : tooling.complete(file.getText(), element.getTextOffset(), virtualFile)) {
-            if (name.equals(completion.name()) && !completion.description().isBlank()) {
-                String owners = completion.owners().isBlank() ? "" : "<br><i>" + StringUtil.escapeXmlEntities(completion.owners()) + "</i>";
-                return "<b>" + StringUtil.escapeXmlEntities(completion.signature()) + "</b><br>"
-                    + StringUtil.escapeXmlEntities(completion.description()).replace("\n", "<br>") + owners;
+            if (name.equals(completion.getName()) && !completion.getDescription().isBlank()) {
+                String owners = completion.getOwners().isBlank() ? "" : "<br><i>" + StringUtil.escapeXmlEntities(completion.getOwners()) + "</i>";
+                return "<b>" + StringUtil.escapeXmlEntities(completion.getSignature()) + "</b><br>"
+                    + StringUtil.escapeXmlEntities(completion.getDescription()).replace("\n", "<br>") + owners;
             }
         }
         return null;

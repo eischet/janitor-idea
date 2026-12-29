@@ -19,11 +19,11 @@ class JanitorDiagnosticsAnnotator : Annotator, DumbAware {
         }
         val source = element.text
         for (diagnostic in element.project.service<JanitorToolingService>().diagnostics(source)) {
-            val severity = when (diagnostic.severity()) {
+            val severity = when (diagnostic.severity) {
                 ScriptDiagnostic.Severity.ERROR -> HighlightSeverity.ERROR
                 ScriptDiagnostic.Severity.WARNING -> HighlightSeverity.WARNING
             }
-            val builder = holder.newAnnotation(severity, diagnostic.message())
+            val builder = holder.newAnnotation(severity, diagnostic.message)
             val range = rangeOf(diagnostic, source)
             if (range == null) {
                 builder.fileLevel().create()
@@ -35,11 +35,11 @@ class JanitorDiagnosticsAnnotator : Annotator, DumbAware {
 
     // null if Janitor does not know the position
     private fun rangeOf(diagnostic: ScriptDiagnostic, source: String): TextRange? {
-        if (diagnostic.line() < 1 || source.isEmpty()) {
+        if (diagnostic.line < 1 || source.isEmpty()) {
             return null
         }
-        val start = offsetOf(source, diagnostic.line(), diagnostic.column())
-        val end = offsetOf(source, diagnostic.endLine(), diagnostic.endColumn())
+        val start = offsetOf(source, diagnostic.line, diagnostic.column)
+        val end = offsetOf(source, diagnostic.endLine, diagnostic.endColumn)
         return when {
             end > start -> TextRange(start, end)
             // a problem at the end of the script has nothing to cover but the last character
