@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+## [0.0.11]
+### Changed
+- Janitor 0.9.84
+- The plugin no longer contains the JetBrains annotations, the IDE brings its own
+
 ## [0.0.10]
 ### Changed
 - `janitor.host` is `idea` instead of `unknown` for scripts that run in the IDE
