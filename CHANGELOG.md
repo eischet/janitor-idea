@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.0.12]
+### Changed
+- The release version of Janitor 0.9.84 instead of a preview
+
 ## [0.0.11]
 ### Changed
 - Janitor 0.9.84
